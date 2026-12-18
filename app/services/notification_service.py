@@ -61,7 +61,7 @@ def enqueue_incident_notifications(
         item = NotificationQueueItem(
             incident_id=incident.id,
             recipient_email=user.email,
-            subject=f"[AirQualityMonitor] Íåáåçïå÷íèé ³íöèäåíò: {incident.pollutant} (ñòàíö³ÿ #{incident.station_id})",
+            subject=f"[AirQualityMonitor] ÐÐµÐ±ÐµÐ·Ð¿ÐµÑ‡Ð½Ð¸Ð¹ Ñ–Ð½Ñ†Ð¸Ð´ÐµÐ½Ñ‚: {incident.pollutant} (ÑÑ‚Ð°Ð½Ñ†Ñ–Ñ #{incident.station_id})",
             body=html_body,
             attempts=0,
             max_iter=max_iter,
@@ -75,10 +75,10 @@ def enqueue_incident_notifications(
 
 
 def send_via_smtp(item: NotificationQueueItem) -> None:
-    smtp_host = os.environ["SMTP_HOST"]          # íàïðèìåð, smtp.gmail.com
+    smtp_host = os.environ["SMTP_HOST"]          # Ð½Ð°Ð¿Ñ€Ð¸Ð¼ÐµÑ€, smtp.gmail.com
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
-    smtp_user = os.environ["SMTP_USER"]          # âàø email
-    smtp_password = os.environ["SMTP_PASSWORD"]  # App Password äëÿ Gmail
+    smtp_user = os.environ["SMTP_USER"]          # Ð²Ð°Ñˆ email
+    smtp_password = os.environ["SMTP_PASSWORD"]  # App Password Ð´Ð»Ñ Gmail
     mail_from = os.getenv("MAIL_FROM", smtp_user)
 
     msg = MIMEMultipart("alternative")
@@ -134,6 +134,7 @@ def run_queue_tick(batch_size: int = 10) -> int:
     with SessionLocal() as session:
         for _ in range(batch_size):
             handled = process_next_queued_email(session)
+            session.flush()
             if not handled:
                 break
             sent_or_processed += 1
