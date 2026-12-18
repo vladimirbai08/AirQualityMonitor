@@ -60,7 +60,7 @@ ROLE6_SCHEDULER_INTERVAL=15
 
 ## 4. Інтеграція з Роллю 4 (Планувальник) та Роллю 5 (Інциденти)
 
-Сервіс інцидентів (`app/services/incident_service.py`) за архітектурою проєкту **сам не відправляє листи**. Щоб не створювати конфліктів злиття з гілкою `feature/role-5-incidents`, використано функцію-обгортку `detect_incidents_and_enqueue()` у модулі `app/services/incident_notification_hook.py`.
+Сервіс інцидентів (`app/services/incident_service.py`) за архітектурою проєкту **сам не відправляє листи**. Щоб не створювати конфліктів злиття з гілкою `feature/role-5-incidents`, використано функцію-обгортку `run_detection_and_enqueue()` у модулі `app/services/incident_notification_hook.py`.
 
 ### Де підключати у планувальнику (Роль 4)
 Там, де планувалося викликати `detect_incidents()` після збереження погодинних даних:
@@ -71,9 +71,9 @@ ROLE6_SCHEDULER_INTERVAL=15
 # incident_result = detect_incidents()
 
 # Стало (інтеграція Ролі 5 + Ролі 6):
-from app.services.incident_notification_hook import detect_incidents_and_enqueue
+from app.services.incident_notification_hook import run_detection_and_enqueue
 
-incident_result = detect_incidents_and_enqueue()
+incident_result = run_detection_and_enqueue()
 logger.info("Результат аналізу інцидентів та черги сповіщень: %s", incident_result)
 ```
 
