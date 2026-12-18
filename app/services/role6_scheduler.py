@@ -20,7 +20,7 @@ _running = True
 
 def _handle_stop(signum, frame) -> None:
     global _running
-    logger.info("Получен сигнал %s, завершаем цикл планировщика...", signum)
+    logger.info("РџРѕР»СѓС‡РµРЅ СЃРёРіРЅР°Р» %s, Р·Р°РІРµСЂС€Р°РµРј С†РёРєР» РїР»Р°РЅРёСЂРѕРІС‰РёРєР°...", signum)
     _running = False
 
 
@@ -32,7 +32,7 @@ def run_scheduler(
     signal.signal(signal.SIGTERM, _handle_stop)
 
     logger.info(
-        "Запущен единый планировщик Роли 6 (интервал=%s сек, размер пачки писем=%s)",
+        "Р—Р°РїСѓС‰РµРЅ РµРґРёРЅС‹Р№ РїР»Р°РЅРёСЂРѕРІС‰РёРє Р РѕР»Рё 6 (РёРЅС‚РµСЂРІР°Р»=%s СЃРµРє, СЂР°Р·РјРµСЂ РїР°С‡РєРё РїРёСЃРµРј=%s)",
         interval_seconds,
         email_batch_size,
     )
@@ -44,21 +44,21 @@ def run_scheduler(
 
             if emails_processed or export_processed:
                 logger.info(
-                    "Тик выполнен: обработано писем=%s, задач экспорта=%s",
+                    "РўРёРє РІС‹РїРѕР»РЅРµРЅ: РѕР±СЂР°Р±РѕС‚Р°РЅРѕ РїРёСЃРµРј=%s, Р·Р°РґР°С‡ СЌРєСЃРїРѕСЂС‚Р°=%s",
                     emails_processed,
                     export_processed,
                 )
         except Exception as exc:
-            logger.exception("Ошибка на итерации планировщика Роли 6: %s", exc)
+            logger.exception("РћС€РёР±РєР° РЅР° РёС‚РµСЂР°С†РёРё РїР»Р°РЅРёСЂРѕРІС‰РёРєР° Р РѕР»Рё 6: %s", exc)
 
-        # Спим дробно, чтобы быстрее реагировать на остановку
+        # РЎРїРёРј РґСЂРѕР±РЅРѕ, С‡С‚РѕР±С‹ Р±С‹СЃС‚СЂРµРµ СЂРµР°РіРёСЂРѕРІР°С‚СЊ РЅР° РѕСЃС‚Р°РЅРѕРІРєСѓ
         slept = 0.0
         while _running and slept < interval_seconds:
             step = min(0.5, interval_seconds - slept)
             time.sleep(step)
             slept += step
 
-    logger.info("Планировщик Роли 6 остановлен.")
+    logger.info("РџР»Р°РЅРёСЂРѕРІС‰РёРє Р РѕР»Рё 6 РѕСЃС‚Р°РЅРѕРІР»РµРЅ.")
 
 
 if __name__ == "__main__":
