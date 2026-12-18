@@ -17,7 +17,7 @@ from app.services.notification_service import enqueue_incident_notifications, ru
 
 
 def ensure_test_data() -> tuple[int, int]:
-    """Создаёт тестовую станцию, пользователя и подписку с включённым email, если их ещё нет."""
+    """РЎРѕР·РґР°С‘С‚ С‚РµСЃС‚РѕРІСѓСЋ СЃС‚Р°РЅС†РёСЋ, РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ Рё РїРѕРґРїРёСЃРєСѓ СЃ РІРєР»СЋС‡С‘РЅРЅС‹Рј email, РµСЃР»Рё РёС… РµС‰С‘ РЅРµС‚."""
     with SessionLocal() as session:
         station = session.scalar(
             select(MonitoringStation).where(MonitoringStation.name == "Demo Kyiv Station")
@@ -37,7 +37,7 @@ def ensure_test_data() -> tuple[int, int]:
         )
         if user is None:
             user = User(
-                name="Тестовий Підписник",
+                name="РўРµСЃС‚РѕРІРёР№ РџС–РґРїРёСЃРЅРёРє",
                 email="demo.subscriber@example.com",
             )
             session.add(user)
@@ -62,8 +62,8 @@ def ensure_test_data() -> tuple[int, int]:
 
 
 def demo_email_queue_and_retry(station_id: int, simulate_smtp_error: bool = True) -> None:
-    """Демонстрирует постановку письма через Mako и работу ретрая (+10 минут, max_iter)."""
-    print("\n--- 1. Демонстрация очереди уведомлений ---")
+    """Р”РµРјРѕРЅСЃС‚СЂРёСЂСѓРµС‚ РїРѕСЃС‚Р°РЅРѕРІРєСѓ РїРёСЃСЊРјР° С‡РµСЂРµР· Mako Рё СЂР°Р±РѕС‚Сѓ СЂРµС‚СЂР°СЏ (+10 РјРёРЅСѓС‚, max_iter)."""
+    print("\n--- 1. Р”РµРјРѕРЅСЃС‚СЂР°С†РёСЏ РѕС‡РµСЂРµРґРё СѓРІРµРґРѕРјР»РµРЅРёР№ ---")
     with SessionLocal() as session:
         incident = PollutionIncident(
             station_id=station_id,
@@ -78,7 +78,7 @@ def demo_email_queue_and_retry(station_id: int, simulate_smtp_error: bool = True
 
         enqueued = enqueue_incident_notifications(session, incident, max_iter=3)
         session.commit()
-        print(f"Создан тестовый инцидент #{incident.id}, поставлено писем в очередь: {enqueued}")
+        print(f"РЎРѕР·РґР°РЅ С‚РµСЃС‚РѕРІС‹Р№ РёРЅС†РёРґРµРЅС‚ #{incident.id}, РїРѕСЃС‚Р°РІР»РµРЅРѕ РїРёСЃРµРј РІ РѕС‡РµСЂРµРґСЊ: {enqueued}")
 
     if simulate_smtp_error:
         with patch(
@@ -86,10 +86,10 @@ def demo_email_queue_and_retry(station_id: int, simulate_smtp_error: bool = True
             side_effect=ConnectionError("Simulated SMTP timeout"),
         ):
             processed = run_queue_tick(batch_size=5)
-            print(f"Тик с симуляцией ошибки SMTP: обработано записей = {processed}")
+            print(f"РўРёРє СЃ СЃРёРјСѓР»СЏС†РёРµР№ РѕС€РёР±РєРё SMTP: РѕР±СЂР°Р±РѕС‚Р°РЅРѕ Р·Р°РїРёСЃРµР№ = {processed}")
     else:
         processed = run_queue_tick(batch_size=5)
-        print(f"Тик с реальной отправкой SMTP: обработано записей = {processed}")
+        print(f"РўРёРє СЃ СЂРµР°Р»СЊРЅРѕР№ РѕС‚РїСЂР°РІРєРѕР№ SMTP: РѕР±СЂР°Р±РѕС‚Р°РЅРѕ Р·Р°РїРёСЃРµР№ = {processed}")
 
     with SessionLocal() as session:
         items = session.scalars(
@@ -97,15 +97,15 @@ def demo_email_queue_and_retry(station_id: int, simulate_smtp_error: bool = True
         ).all()
         for item in items:
             print(
-                f"Письмо id={item.id} -> {item.recipient_email}: "
+                f"РџРёСЃСЊРјРѕ id={item.id} -> {item.recipient_email}: "
                 f"status={item.status}, attempts={item.attempts}/{item.max_iter}, "
                 f"next_attempt_at={item.next_attempt_at.isoformat()}, last_error={item.last_error}"
             )
 
 
 def demo_export_queue(station_id: int, user_id: int) -> None:
-    """Демонстрирует постановку задач экспорта в CSV и PDF и их генерацию воркером."""
-    print("\n--- 2. Демонстрация очереди экспорта (CSV + PDF) ---")
+    """Р”РµРјРѕРЅСЃС‚СЂРёСЂСѓРµС‚ РїРѕСЃС‚Р°РЅРѕРІРєСѓ Р·Р°РґР°С‡ СЌРєСЃРїРѕСЂС‚Р° РІ CSV Рё PDF Рё РёС… РіРµРЅРµСЂР°С†РёСЋ РІРѕСЂРєРµСЂРѕРј."""
+    print("\n--- 2. Р”РµРјРѕРЅСЃС‚СЂР°С†РёСЏ РѕС‡РµСЂРµРґРё СЌРєСЃРїРѕСЂС‚Р° (CSV + PDF) ---")
     today = date.today()
     date_from = today - timedelta(days=7)
     date_to = today
@@ -129,7 +129,7 @@ def demo_export_queue(station_id: int, user_id: int) -> None:
         )
         session.commit()
         job_ids = [csv_job.id, pdf_job.id]
-        print(f"Поставлены задачи экспорта: CSV job_id={csv_job.id}, PDF job_id={pdf_job.id}")
+        print(f"РџРѕСЃС‚Р°РІР»РµРЅС‹ Р·Р°РґР°С‡Рё СЌРєСЃРїРѕСЂС‚Р°: CSV job_id={csv_job.id}, PDF job_id={pdf_job.id}")
 
     for _ in range(len(job_ids)):
         run_export_tick()
@@ -140,24 +140,24 @@ def demo_export_queue(station_id: int, user_id: int) -> None:
         ).all()
         for job in jobs:
             print(
-                f"Задача id={job.id} ({job.report_format.upper()}): "
+                f"Р—Р°РґР°С‡Р° id={job.id} ({job.report_format.upper()}): "
                 f"status={job.status}, file_path={job.file_path}, error={job.error_message}"
             )
 
 
 def demo_role5_hook(station_id: int) -> None:
-    """Демонстрирует запуск детекции Роли 5 и постановку уведомлений по новым инцидентам."""
-    print("\n--- 3. Демонстрация связки с Ролью 5 ---")
+    """Р”РµРјРѕРЅСЃС‚СЂРёСЂСѓРµС‚ Р·Р°РїСѓСЃРє РґРµС‚РµРєС†РёРё Р РѕР»Рё 5 Рё РїРѕСЃС‚Р°РЅРѕРІРєСѓ СѓРІРµРґРѕРјР»РµРЅРёР№ РїРѕ РЅРѕРІС‹Рј РёРЅС†РёРґРµРЅС‚Р°Рј."""
+    print("\n--- 3. Р”РµРјРѕРЅСЃС‚СЂР°С†РёСЏ СЃРІСЏР·РєРё СЃ Р РѕР»СЊСЋ 5 ---")
     result = run_detection_and_enqueue(station_ids=[station_id])
-    print("Результат run_detection_and_enqueue:", result)
+    print("Р РµР·СѓР»СЊС‚Р°С‚ run_detection_and_enqueue:", result)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Демонстрация работы Роли 6 (уведомления и экспорт)")
+    parser = argparse.ArgumentParser(description="Р”РµРјРѕРЅСЃС‚СЂР°С†РёСЏ СЂР°Р±РѕС‚С‹ Р РѕР»Рё 6 (СѓРІРµРґРѕРјР»РµРЅРёСЏ Рё СЌРєСЃРїРѕСЂС‚)")
     parser.add_argument(
         "--real-smtp",
         action="store_true",
-        help="Использовать реальный SMTP вместо симуляции ошибки при проверке очереди писем",
+        help="РСЃРїРѕР»СЊР·РѕРІР°С‚СЊ СЂРµР°Р»СЊРЅС‹Р№ SMTP РІРјРµСЃС‚Рѕ СЃРёРјСѓР»СЏС†РёРё РѕС€РёР±РєРё РїСЂРё РїСЂРѕРІРµСЂРєРµ РѕС‡РµСЂРµРґРё РїРёСЃРµРј",
     )
     args = parser.parse_args()
 
